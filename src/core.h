@@ -1,5 +1,6 @@
 #include <stddef.h>
 #include <stdint.h>
+#include <stdbool.h>
 
 uint64_t mul_32_full(uint32_t x, uint32_t y);
 __uint128_t mul_64_full(uint64_t x, uint64_t y);
@@ -16,6 +17,11 @@ typedef struct { // raw with intrusive frac_bits. This type is inefficient if ar
     uint32_t bit_patt;
     size_t frac_bits;
 } uint32_backed_fixed_point;
+
+typedef struct {
+    uint64_t bit_patt;
+    size_t frac_bits;
+} uint64_backed_fixed_point;
 
 #define BIT_SIZEOF(type) (8 * sizeof(type))
 extern const small_uint MAX_REP_SMALL;

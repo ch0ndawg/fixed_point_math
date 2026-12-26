@@ -1,5 +1,5 @@
-// #include <stdio.h>
 #include "core.h"
+#include "logging/src/log.h"
 
 uint64_t mul_32_full(uint32_t x, uint32_t y)
 {
@@ -22,11 +22,10 @@ small_uint shift_and_round_generic(ProductDoubleUp *ans, int frac_bits)
     small_uint ans_lo = ans->lo;
     small_uint ans_hi = ans->hi;
     small_uint neg_check_mask = (small_uint)(-(ans_hi >> BIT_SIZEOF(small_uint) - 1));
-    // printf("ans lo: %X\n", ans_lo);
-    // printf("ans hi: %X\n", ans_hi);
-    // printf("ans hi >> %u: %X\n", BIT_SIZEOF(small_uint) - 1, ans_hi >> BIT_SIZEOF(small_uint) - 1);
-    // printf("neg check mask: %08X\n", neg_check_mask);
-    // ok can you get real logging functionality already
+    log_debug("ans lo: %X\n", ans_lo);
+    log_debug("ans hi: %X\n", ans_hi);
+    log_debug("ans hi >> %u: %X\n", BIT_SIZEOF(small_uint) - 1, ans_hi >> BIT_SIZEOF(small_uint) - 1);
+    log_debug("neg check mask: %08X\n", neg_check_mask);
     int integer_bits = BIT_SIZEOF(small_uint) - frac_bits;
 
     bool needs_rounding = (bool)(ans_lo & (1 << frac_bits - 1));

@@ -1,8 +1,8 @@
-#include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
 #include <time.h>
 #include "core.h"
+#include "logging/src/log.h"
 
 // with the implicit one
 #define FLOAT_MANT_BITS 24
@@ -11,10 +11,10 @@
 #define ALLOC_AND_CHECK(var, type, count) do { \
     var = malloc(sizeof(type)*count); \
     if (var == NULL) { \
-        printf("NOT ENOUGH MEMORY FOR " #count " ITEMS OF TYPE " #type "!\n"); \
+        log_error("NOT ENOUGH MEMORY FOR " #count " ITEMS OF TYPE " #type "!\n"); \
         return EXIT_FAILURE; \
     } else { \
-        printf("ALLOCATED MEMORY FOR " #count " ITEMS OF TYPE " #type " and assigned to " #var "!\n"); \
+        log_info("ALLOCATED MEMORY FOR " #count " ITEMS OF TYPE " #type " and assigned to " #var "!\n"); \
     } \
 } while (0)
 
@@ -34,6 +34,7 @@ int main(int argc, char** argv)
     float *big_float_array_result;
     double *big_doub_array_result_comparison;
 
+    log_set_level(LOG_DEBUG);
     srand(time(NULL));
     ALLOC_AND_CHECK(big_randint_array, uint32_t, NUM_TESTS);
     ALLOC_AND_CHECK(big_randint_array_2, uint32_t, NUM_TESTS);
@@ -72,7 +73,7 @@ int main(int argc, char** argv)
             big_fixpt_array_result[i] = doubleup_lo_small(prod);
             big_doub_array_result_comparison[i] = (double)big_fixpt_array_result[i]/(1 << FLOAT_MANT_BITS);
         } else {
-            printf("Overflow occurred at position %d; double val is %.16f.\n", i, big_doub_array[i]);
+            log_error("Overflow occurred at position %d; double val is %.16f.\n", i, big_doub_array[i]);
         }
     }
     int discrepancies = 0;
@@ -98,9 +99,9 @@ int main(int argc, char** argv)
             if (!fix_more_accurate) {
                 if (fix_result >= 1.0) {
                     fix_less_accurate_when_ge_1++;
-                    printf("fixed point result is >= 1.0 in magnitude!\n");
+                    log_trace("fixed point result is >= 1.0 in magnitude!\n");
                 }
-                printf(
+                log_trace(
                     "fixed point result is less accurate at element %d:\n"
                     "double result: %.16f; hex %.14a; op1 %.14a; op2 %.14a\n"
                     "fix    result: %.16f; hex %.14a; op1 %.14a; op2 %.14a\n"
@@ -114,15 +115,15 @@ int main(int argc, char** argv)
             }
         }
     }
-    printf("total discrepancies: %d\n", discrepancies);
-    printf("total more accurate: %d\n", fix_more_accurate_count);
-    printf("total less accurate: %d\n", discrepancies - fix_more_accurate_count);
-    printf("total less accurate AND mag >= 1: %d\n", fix_less_accurate_when_ge_1);
+    log_info("total discrepancies: %d\n", discrepancies);
+    log_info("total more accurate: %d\n", fix_more_accurate_count);
+    log_info("total less accurate: %d\n", discrepancies - fix_more_accurate_count);
+    log_info("total less accurate AND mag >= 1: %d\n", fix_less_accurate_when_ge_1);
     if (fix_less_accurate_when_ge_1 > 0) {
-        fprintf(stderr, "Test FAILED: accuracy loss can only happen if magnitude is less than 1.\n");
+        log_error("Test FAILED: accuracy loss can only happen if magnitude is less than 1.\n");
         return EXIT_FAILURE;
     } else {
-        printf("PASS\n");
+        log_info("PASS\n");
     }
     return EXIT_SUCCESS;
 }
