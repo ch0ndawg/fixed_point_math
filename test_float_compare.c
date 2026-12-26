@@ -95,8 +95,11 @@ int main(int argc, char** argv)
             double fix_error = fabs(d_result - fix_result);
             fix_more_accurate = f_error > fix_error;
             fix_more_accurate_count += fix_more_accurate;
-            if (!fix_more_accurate && fix_result >= 1.0) {
-                fix_less_accurate_when_ge_1++;
+            if (!fix_more_accurate) {
+                if (fix_result >= 1.0) {
+                    fix_less_accurate_when_ge_1++;
+                    printf("fixed point result is >= 1.0 in magnitude!\n");
+                }
                 printf(
                     "fixed point result is less accurate at element %d:\n"
                     "double result: %.16f; hex %.14a; op1 %.14a; op2 %.14a\n"
@@ -115,4 +118,11 @@ int main(int argc, char** argv)
     printf("total more accurate: %d\n", fix_more_accurate_count);
     printf("total less accurate: %d\n", discrepancies - fix_more_accurate_count);
     printf("total less accurate AND mag >= 1: %d\n", fix_less_accurate_when_ge_1);
+    if (fix_less_accurate_when_ge_1 > 0) {
+        fprintf(stderr, "Test FAILED: accuracy loss can only happen if magnitude is less than 1.\n");
+        return EXIT_FAILURE;
+    } else {
+        printf("PASS\n");
+    }
+    return EXIT_SUCCESS;
 }
