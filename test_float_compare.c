@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
+#include <time.h>
 #include "core.h"
 
 // with the implicit one
@@ -18,7 +19,7 @@
 } while (0)
 
 #define NUM_TESTS 10000
-int main()
+int main(int argc, char** argv)
 {
     uint32_t *big_randint_array; 
     uint32_t *big_randint_array_2; 
@@ -33,6 +34,7 @@ int main()
     float *big_float_array_result;
     double *big_doub_array_result_comparison;
 
+    srand(time(NULL));
     ALLOC_AND_CHECK(big_randint_array, uint32_t, NUM_TESTS);
     ALLOC_AND_CHECK(big_randint_array_2, uint32_t, NUM_TESTS);
     ALLOC_AND_CHECK(big_fixpt_array, uint32_t, NUM_TESTS);
