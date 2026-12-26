@@ -56,8 +56,8 @@ int main()
         big_doub_array_2[i] = 0.5 - (double)big_randint_array_2[i]/(1 << BIT_SIZEOF(uint32_t) - 1);
         big_float_array[i] = (float)big_doub_array[i]; // always rounds
         big_float_array_2[i] = (float)big_doub_array_2[i]; // always rounds
-        // big_fixpt_array[i] = (uint32_t)(lrint(big_doub_array[i] * (1 << FLOAT_MANT_BITS)));
-        // big_fixpt_array_2[i] = (uint32_t)(lrint(big_doub_array_2[i] * (1 << FLOAT_MANT_BITS)));
+        big_doub_array[i]= big_float_array[i]; // use the "float" as the definitive; their product as a double will be the reference
+        big_doub_array_2[i]= big_float_array_2[i];
         big_fixpt_array[i] = (uint32_t)(big_float_array[i] * (1 << FLOAT_MANT_BITS));
         big_fixpt_array_2[i] = (uint32_t)(big_float_array_2[i] * (1 << FLOAT_MANT_BITS));
     }
