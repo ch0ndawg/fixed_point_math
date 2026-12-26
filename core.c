@@ -29,9 +29,8 @@ small_uint shift_and_round_generic(ProductDoubleUp *ans, int frac_bits)
     // ok can you get real logging functionality already
     int integer_bits = BIT_SIZEOF(small_uint) - frac_bits;
 
-    small_uint un_round = ans_lo >> frac_bits - 1; // there is a problem with frac_bits = 0: we should disallow
-    small_uint needs_rounding = un_round & 1;
-    ans_lo = un_round >> 1;
+    bool needs_rounding = (bool)(ans_lo & (1 << frac_bits - 1));
+    ans_lo >>= frac_bits;
 
     small_uint low_frac_bit_mask = MAX_REP_SMALL >> integer_bits;
     small_uint upper_bits_shifted_out = ans_hi & low_frac_bit_mask;
@@ -39,20 +38,21 @@ small_uint shift_and_round_generic(ProductDoubleUp *ans, int frac_bits)
     small_uint upper_remaining_bits = ans_hi >> frac_bits;
     upper_remaining_bits |= neg_check_mask << integer_bits;
     ans_lo |= upper_bits_shifted_out << integer_bits;
-    ans->lo = ans_lo + (needs_rounding & (frac_bits - 1)); // round to even; parity is off by 1
+    ans->lo = ans_lo + (needs_rounding & ans_lo); // round to even
     upper_remaining_bits += check_overflow_small(ans->lo, ans_lo, 1);
     return upper_remaining_bits;
 }
 
 small_uint shift_and_round_special_dtypes(prod_double_up_small *ans_arr, int frac_bits)
 {
-    *ans_arr >>= frac_bits - 1;
-    bool needs_rounding = *ans_arr & 1;
-    *ans_arr >>= 1;
 #ifndef ARITH_RIGHT_SHIFT
     prod_double_up_small neg_check_mask = (prod_double_up_small)(-(*ans_arr >> BIT_SIZEOF(prod_double_up_small) - 1));
+#endif
+    bool needs_rounding = (*ans_arr & (1U << frac_bits - 1) /*digit after last is 1*/);
+    *ans_arr >>= frac_bits;
+#ifndef ARITH_RIGHT_SHIFT
     *ans_arr |= neg_check_mask << BIT_SIZEOF(prod_double_up_small) - frac_bits;
 #endif
-    *ans_arr += needs_rounding & (frac_bits - 1);
+    *ans_arr += (*ans_arr & needs_rounding); /*round_away_from_zero*/
     return doubleup_hi_small(*ans_arr);
 }
