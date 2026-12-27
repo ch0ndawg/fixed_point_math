@@ -1,1 +1,7 @@
-*.o *.out src/*.o test/*.out
+.vscode/
+CMakeFiles/
+build/
+build-release/
+CMakeCache.txt
+Makefile
+cmake_install.cmake
