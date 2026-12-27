@@ -13,6 +13,10 @@ target_sources(FixedPointRXILogging
             logging/log.h
 )
 add_library(CoreFixedPointOps)
+target_link_libraries(CoreFixedPointOps
+    PRIVATE
+        FixedPointRXILogging
+)
 target_sources(CoreFixedPointOps
     PRIVATE
         src/core.c
