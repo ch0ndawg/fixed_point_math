@@ -110,4 +110,7 @@ PYBIND11_MODULE(fp_pybind_complex, m, py::mod_gil_not_used()) {
     m.def("vec_mul_24", py::vectorize([](uint32_t a, uint32_t b) -> uint32_t {
         return (uint32_backed_fixed_point<24>(a) * uint32_backed_fixed_point<24>(b)).rep;
     }));
+    m.def("vec_24_from_float", py::vectorize([](double a) -> uint32_t {
+        return uint32_backed_fixed_point<24>::from_double(a).rep;
+    }));
 }
