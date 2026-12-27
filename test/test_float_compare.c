@@ -1,8 +1,8 @@
 #include <stdlib.h>
 #include <math.h>
 #include <time.h>
-#include "core.h"
-#include "logging/src/log.h"
+#include "src/core.h"
+#include "logging/log.h"
 
 // with the implicit one
 #define FLOAT_MANT_BITS 24
