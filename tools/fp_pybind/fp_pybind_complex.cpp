@@ -104,4 +104,10 @@ PYBIND11_MODULE(fp_pybind_complex, m, py::mod_gil_not_used()) {
     CREATE_UINT32_BACKED_COMPLEX_FIXED_POINT(29);
     CREATE_UINT32_BACKED_COMPLEX_FIXED_POINT(30);
     CREATE_UINT32_BACKED_COMPLEX_FIXED_POINT(31);
+    m.def("vec_add_24", py::vectorize([](uint32_t a, uint32_t b) -> uint32_t {
+        return (uint32_backed_fixed_point<24>(a) + uint32_backed_fixed_point<24>(b)).rep;
+    }));
+    m.def("vec_mul_24", py::vectorize([](uint32_t a, uint32_t b) -> uint32_t {
+        return (uint32_backed_fixed_point<24>(a) * uint32_backed_fixed_point<24>(b)).rep;
+    }));
 }
