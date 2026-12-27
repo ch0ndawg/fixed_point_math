@@ -18,6 +18,7 @@ public:
     }
     uint32_backed_fixed_point<frac_bits> operator*(uint32_backed_fixed_point<frac_bits> other) {
         uint64_t ans_arr = mul_32_full(rep, other.rep);
+        sign_adjust_mul_special_dtypes(&ans_arr, rep, other.rep);
         shift_and_round_special_dtypes(&ans_arr, frac_bits);
         return { doubleup_lo_small(ans_arr) };
     }

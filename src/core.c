@@ -61,3 +61,23 @@ small_uint shift_and_round_special_dtypes(prod_double_up_small *ans_arr, int fra
     *ans_arr += (*ans_arr & needs_rounding); /*round_away_from_zero*/
     return doubleup_hi_small(*ans_arr);
 }
+
+void sign_adjust_mul_special_dtypes(prod_double_up_small *ans_arr, small_uint x, small_uint y)
+{
+        *ans_arr -= (prod_double_up_small) (
+            x & (small_uint)(-(y >> (BIT_SIZEOF(small_uint) - 1)))
+        ) << BIT_SIZEOF(small_uint);
+        *ans_arr -= (prod_double_up_small) (
+            y & (small_uint)(-(x >> (BIT_SIZEOF(small_uint) - 1)))
+        ) << BIT_SIZEOF(small_uint);
+}
+
+void sign_adjust_mul_generic(ProductDoubleUp *ans, small_uint x, small_uint y)
+{
+        ans->hi -= (
+            x & (small_uint)(-(y >> (BIT_SIZEOF(small_uint) - 1)))
+        );
+        ans->hi -= (prod_double_up_small) (
+            y & (small_uint)(-(x >> (BIT_SIZEOF(small_uint) - 1)))
+        );
+}

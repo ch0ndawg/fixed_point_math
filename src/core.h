@@ -44,3 +44,5 @@ static inline bool check_overflow_small(small_uint x, small_uint y, small_uint z
 
 small_uint shift_and_round_generic(ProductDoubleUp *ans, int frac_bits);
 small_uint shift_and_round_special_dtypes(prod_double_up_small *ans_arr, int frac_bits);
+void sign_adjust_mul_generic(ProductDoubleUp *ans, small_uint x, small_uint y);
+void sign_adjust_mul_special_dtypes(prod_double_up_small *ans_arr, small_uint x, small_uint y);
