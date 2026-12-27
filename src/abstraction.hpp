@@ -9,8 +9,8 @@ extern "C" {
 // we will give more sophisticated stuff here later
 template<int frac_bits>
 class uint32_backed_fixed_point {
-    static constexpr int frac_bits_param = frac_bits;
 public:
+    static constexpr int frac_bits_param = frac_bits;
     uint32_t rep;
     uint32_backed_fixed_point<frac_bits> operator+(uint32_backed_fixed_point<frac_bits> other) const {
         return { rep + other.rep };
@@ -37,11 +37,13 @@ public:
 
 template<int frac_bits>
 class uint32_backed_complex_fixed_point {
-    static constexpr int frac_bits_param = frac_bits;
 public:
+    static constexpr int frac_bits_param = frac_bits;
     uint32_backed_fixed_point<frac_bits> real;
     uint32_backed_fixed_point<frac_bits> imag;
-
+/*    constexpr uint32_backed_complex_fixed_point(
+        const uint32_backed_fixed_point<frac_bits>& r,
+        const uint32_backed_fixed_point<frac_bits>& i) : real(r), imag(i) {} */
     uint32_backed_complex_fixed_point<frac_bits> operator+(const uint32_backed_complex_fixed_point<frac_bits> &other) const {
         return { real + other.real, imag + other.imag };
     }
