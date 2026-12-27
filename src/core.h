@@ -16,12 +16,12 @@ typedef uint64_t prod_double_up_small;
 typedef struct { // raw with intrusive frac_bits. This type is inefficient if arrayed; use special array types.
     uint32_t bit_patt;
     size_t frac_bits;
-} uint32_backed_fixed_point;
+} uint32_backed_fixed_point_intr;
 
 typedef struct {
     uint64_t bit_patt;
     size_t frac_bits;
-} uint64_backed_fixed_point;
+} uint64_backed_fixed_point_intr;
 
 #define BIT_SIZEOF(type) (8 * sizeof(type))
 extern const small_uint MAX_REP_SMALL;
