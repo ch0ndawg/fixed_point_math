@@ -3,25 +3,45 @@
 #include "log.h"
 
 namespace py = pybind11;
+// yes, there will be a nicer way to do this, eventually.
+#define CREATE_UINT32_BACKED_FIXED_POINT(nbits) py::class_<uint32_backed_fixed_point<nbits>>(m, "CFixedPoint32_" #nbits) \
+        .def(py::init<uint32_t>()) \
+        .def("__add__", &uint32_backed_fixed_point<nbits>::operator+) \
+        .def("__sub__", &uint32_backed_fixed_point<nbits>::operator-) \
+        .def("__mul__", &uint32_backed_fixed_point<nbits>::operator*) \
+        .def("__float__", [&](const uint32_backed_fixed_point<nbits>& self){ return (self.rep - 2.0*(self.rep & (1U << 31)))/(1U << nbits); })
 
 PYBIND11_MODULE(fp_pybind_simple, m, py::mod_gil_not_used()) {
     m.doc() = "Simple pybind11 plugin for fixed point numbers. Only defines a few options, mutiples of 8."; // optional module docstring
-    py::class_<uint32_backed_fixed_point<8>>(m, "CFixedPoint32_8")
-        .def(py::init<uint32_t>())
-        .def("__add__", &uint32_backed_fixed_point<8>::operator+)
-        .def("__sub__", &uint32_backed_fixed_point<8>::operator-)
-        .def("__mul__", &uint32_backed_fixed_point<8>::operator*)
-        .def("__float__", [&](const uint32_backed_fixed_point<8>& self){ return (self.rep - 2.0*(self.rep & (1U << 31)))/(1U << 8); });
-    py::class_<uint32_backed_fixed_point<16>>(m, "CFixedPoint32_16")
-        .def(py::init<uint32_t>())
-        .def("__add__", &uint32_backed_fixed_point<16>::operator+)
-        .def("__sub__", &uint32_backed_fixed_point<16>::operator-)
-        .def("__mul__", &uint32_backed_fixed_point<16>::operator*)
-        .def("__float__", [&](const uint32_backed_fixed_point<16>& self){ return (self.rep - 2.0*(self.rep & (1U << 31)))/(1U << 16); });
-    py::class_<uint32_backed_fixed_point<24>>(m, "CFixedPoint32_24")
-        .def(py::init<uint32_t>())
-        .def("__add__", &uint32_backed_fixed_point<24>::operator+)
-        .def("__sub__", &uint32_backed_fixed_point<24>::operator-)
-        .def("__mul__", &uint32_backed_fixed_point<24>::operator*)
-        .def("__float__", [&](uint32_backed_fixed_point<24>& self){ return (self.rep - 2.0*(self.rep & (1U << 31))  )/(1U << 24); });
+    CREATE_UINT32_BACKED_FIXED_POINT(1);
+    CREATE_UINT32_BACKED_FIXED_POINT(2);
+    CREATE_UINT32_BACKED_FIXED_POINT(3);
+    CREATE_UINT32_BACKED_FIXED_POINT(4);
+    CREATE_UINT32_BACKED_FIXED_POINT(5);
+    CREATE_UINT32_BACKED_FIXED_POINT(6);
+    CREATE_UINT32_BACKED_FIXED_POINT(7);
+    CREATE_UINT32_BACKED_FIXED_POINT(8);
+    CREATE_UINT32_BACKED_FIXED_POINT(9);
+    CREATE_UINT32_BACKED_FIXED_POINT(10);
+    CREATE_UINT32_BACKED_FIXED_POINT(11);
+    CREATE_UINT32_BACKED_FIXED_POINT(12);
+    CREATE_UINT32_BACKED_FIXED_POINT(13);
+    CREATE_UINT32_BACKED_FIXED_POINT(14);
+    CREATE_UINT32_BACKED_FIXED_POINT(15);
+    CREATE_UINT32_BACKED_FIXED_POINT(16);
+    CREATE_UINT32_BACKED_FIXED_POINT(17);
+    CREATE_UINT32_BACKED_FIXED_POINT(18);
+    CREATE_UINT32_BACKED_FIXED_POINT(19);
+    CREATE_UINT32_BACKED_FIXED_POINT(20);
+    CREATE_UINT32_BACKED_FIXED_POINT(21);
+    CREATE_UINT32_BACKED_FIXED_POINT(22);
+    CREATE_UINT32_BACKED_FIXED_POINT(23);
+    CREATE_UINT32_BACKED_FIXED_POINT(24);
+    CREATE_UINT32_BACKED_FIXED_POINT(25);
+    CREATE_UINT32_BACKED_FIXED_POINT(26);
+    CREATE_UINT32_BACKED_FIXED_POINT(27);
+    CREATE_UINT32_BACKED_FIXED_POINT(28);
+    CREATE_UINT32_BACKED_FIXED_POINT(29);
+    CREATE_UINT32_BACKED_FIXED_POINT(30);
+    CREATE_UINT32_BACKED_FIXED_POINT(31);
 }
