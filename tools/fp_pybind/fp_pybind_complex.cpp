@@ -1,12 +1,16 @@
 #include <pybind11/pybind11.h>
 #include <pybind11/complex.h>
+#include <pybind11/numpy.h>
 #include <format>
 #include "abstraction.hpp"
 
 namespace py = pybind11;
 // yes, there will be a nicer way to do this, eventually.
-#define CREATE_UINT32_BACKED_FIXED_POINT(nbits) py::class_<uint32_backed_fixed_point<nbits>>(m, "CFixedPoint32_" #nbits) \
+#define CREATE_UINT32_BACKED_FIXED_POINT(nbits) \
+        PYBIND11_NUMPY_DTYPE(uint32_backed_fixed_point<nbits>, rep); \
+        py::class_<uint32_backed_fixed_point<nbits>>(m, "CFixedPoint32_" #nbits) \
         .def(py::init<uint32_t>()) \
+        .def_readwrite("rep", &uint32_backed_fixed_point<nbits>::rep) \
         .def("__add__", &uint32_backed_fixed_point<nbits>::operator+) \
         .def("__sub__", &uint32_backed_fixed_point<nbits>::operator-) \
         .def("__mul__", &uint32_backed_fixed_point<nbits>::operator*) \
@@ -16,8 +20,12 @@ namespace py = pybind11;
             return std::format("CFixedPoint32_" #nbits "(0x{:08x}), float rep {:.16f}", self.rep, self.to_double()); \
         })
 
-#define CREATE_UINT32_BACKED_COMPLEX_FIXED_POINT(nbits) py::class_<uint32_backed_complex_fixed_point<nbits>>(m, "CComplexFixedPoint32_" #nbits) \
+#define CREATE_UINT32_BACKED_COMPLEX_FIXED_POINT(nbits) \
+        PYBIND11_NUMPY_DTYPE(uint32_backed_complex_fixed_point<nbits>, real, imag); \
+        py::class_<uint32_backed_complex_fixed_point<nbits>>(m, "CComplexFixedPoint32_" #nbits) \
         .def(py::init<const uint32_backed_fixed_point<nbits>&, const uint32_backed_fixed_point<nbits>&>()) \
+        .def_readwrite("real", &uint32_backed_complex_fixed_point<nbits>::real) \
+        .def_readwrite("imag", &uint32_backed_complex_fixed_point<nbits>::imag) \
         .def("__add__", &uint32_backed_complex_fixed_point<nbits>::operator+) \
         .def("__sub__", &uint32_backed_complex_fixed_point<nbits>::operator-) \
         .def("__mul__", &uint32_backed_complex_fixed_point<nbits>::operator*) \
