@@ -1,4 +1,6 @@
 #include <pybind11/pybind11.h>
+#include <string>
+#include <format>
 #include "abstraction.hpp"
 #include "log.h"
 
@@ -9,7 +11,11 @@ namespace py = pybind11;
         .def("__add__", &uint32_backed_fixed_point<nbits>::operator+) \
         .def("__sub__", &uint32_backed_fixed_point<nbits>::operator-) \
         .def("__mul__", &uint32_backed_fixed_point<nbits>::operator*) \
-        .def("__float__", [&](const uint32_backed_fixed_point<nbits>& self){ return (self.rep - 2.0*(self.rep & (1U << 31)))/(1U << nbits); })
+        .def("__float__", &uint32_backed_fixed_point<nbits>::to_double) \
+        .def("from_float", &uint32_backed_fixed_point<nbits>::from_double) \
+        .def("__repr__", [](const uint32_backed_fixed_point<nbits>& self) { \
+            return std::format("CFixedPoint32_" #nbits "(0x{:08x}), float rep {:.16f}", self.rep, self.to_double()); \
+        })
 
 PYBIND11_MODULE(fp_pybind_simple, m, py::mod_gil_not_used()) {
     m.doc() = "Simple pybind11 plugin for fixed point numbers. Only defines a few options, mutiples of 8."; // optional module docstring
