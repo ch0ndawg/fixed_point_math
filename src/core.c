@@ -1,5 +1,5 @@
 #include "core.h"
-#include "logging/src/log.h"
+#include "log.h"
 
 uint64_t mul_32_full(uint32_t x, uint32_t y)
 {
@@ -21,14 +21,14 @@ small_uint shift_and_round_generic(ProductDoubleUp *ans, int frac_bits)
 {
     small_uint ans_lo = ans->lo;
     small_uint ans_hi = ans->hi;
-    small_uint neg_check_mask = (small_uint)(-(ans_hi >> BIT_SIZEOF(small_uint) - 1));
-    log_debug("ans lo: %X\n", ans_lo);
-    log_debug("ans hi: %X\n", ans_hi);
-    log_debug("ans hi >> %u: %X\n", BIT_SIZEOF(small_uint) - 1, ans_hi >> BIT_SIZEOF(small_uint) - 1);
-    log_debug("neg check mask: %08X\n", neg_check_mask);
+    small_uint neg_check_mask = (small_uint)(-(ans_hi >> (BIT_SIZEOF(small_uint) - 1)) );
+    log_trace("ans lo: %X\n", ans_lo);
+    log_trace("ans hi: %X\n", ans_hi);
+    log_trace("ans hi >> %u: %X\n", BIT_SIZEOF(small_uint) - 1, ans_hi >> (BIT_SIZEOF(small_uint) - 1));
+    log_trace("neg check mask: %08X\n", neg_check_mask);
     int integer_bits = BIT_SIZEOF(small_uint) - frac_bits;
 
-    bool needs_rounding = (bool)(ans_lo & (1 << frac_bits - 1));
+    bool needs_rounding = (bool)(ans_lo & (1 << (frac_bits - 1)));
     ans_lo >>= frac_bits;
 
     small_uint low_frac_bit_mask = MAX_REP_SMALL >> integer_bits;
@@ -45,9 +45,15 @@ small_uint shift_and_round_generic(ProductDoubleUp *ans, int frac_bits)
 small_uint shift_and_round_special_dtypes(prod_double_up_small *ans_arr, int frac_bits)
 {
 #ifndef ARITH_RIGHT_SHIFT
-    prod_double_up_small neg_check_mask = (prod_double_up_small)(-(*ans_arr >> BIT_SIZEOF(prod_double_up_small) - 1));
+    prod_double_up_small neg_check_mask = (prod_double_up_small)(-(*ans_arr >> (BIT_SIZEOF(prod_double_up_small) - 1)));
 #endif
-    bool needs_rounding = (*ans_arr & (1U << frac_bits - 1) /*digit after last is 1*/);
+    bool needs_rounding = (*ans_arr & (1U << (frac_bits - 1)) /*digit after last is 1*/);
+    log_trace("ans lo: %X\n", doubleup_lo_small(*ans_arr));
+    log_trace("ans hi: %X\n", doubleup_hi_small(*ans_arr));
+    log_trace("ans hi >> %u: %X\n", BIT_SIZEOF(small_uint) - 1, doubleup_hi_small(*ans_arr) >> BIT_SIZEOF(small_uint) - 1);
+#ifndef ARITH_RIGHT_SHIFT
+    log_trace("neg check mask: %08X\n", neg_check_mask);
+#endif
     *ans_arr >>= frac_bits;
 #ifndef ARITH_RIGHT_SHIFT
     *ans_arr |= neg_check_mask << BIT_SIZEOF(prod_double_up_small) - frac_bits;

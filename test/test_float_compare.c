@@ -1,8 +1,8 @@
 #include <stdlib.h>
 #include <math.h>
 #include <time.h>
-#include "src/core.h"
-#include "logging/log.h"
+#include "core.h"
+#include "log.h"
 
 // with the implicit one
 #define FLOAT_MANT_BITS 24
@@ -11,8 +11,8 @@
 #define ALLOC_AND_CHECK(var, type, count) do { \
     var = malloc(sizeof(type)*count); \
     if (var == NULL) { \
-        log_error("NOT ENOUGH MEMORY FOR " #count " ITEMS OF TYPE " #type "!\n"); \
-        return EXIT_FAILURE; \
+        log_fatal("NOT ENOUGH MEMORY FOR " #count " ITEMS OF TYPE " #type "!\n"); \
+        exit(EXIT_FAILURE); \
     } else { \
         log_info("ALLOCATED MEMORY FOR " #count " ITEMS OF TYPE " #type " and assigned to " #var "!\n"); \
     } \
@@ -34,7 +34,7 @@ int main(int argc, char** argv)
     float *big_float_array_result;
     double *big_doub_array_result_comparison;
 
-    log_set_level(LOG_DEBUG);
+    log_set_level(LOG_INFO);
     srand(time(NULL));
     ALLOC_AND_CHECK(big_randint_array, uint32_t, NUM_TESTS);
     ALLOC_AND_CHECK(big_randint_array_2, uint32_t, NUM_TESTS);
@@ -99,9 +99,9 @@ int main(int argc, char** argv)
             if (!fix_more_accurate) {
                 if (fix_result >= 1.0) {
                     fix_less_accurate_when_ge_1++;
-                    log_trace("fixed point result is >= 1.0 in magnitude!\n");
+                    log_debug("fixed point result is >= 1.0 in magnitude!\n");
                 }
-                log_trace(
+                log_debug(
                     "fixed point result is less accurate at element %d:\n"
                     "double result: %.16f; hex %.14a; op1 %.14a; op2 %.14a\n"
                     "fix    result: %.16f; hex %.14a; op1 %.14a; op2 %.14a\n"

@@ -1,6 +1,11 @@
 cmake_minimum_required(VERSION 3.23)
 project(FixedPointMath)
+
 add_library(FixedPointRXILogging)
+message("Using colors in logging.")
+target_compile_definitions(FixedPointRXILogging
+    PUBLIC LOG_USE_COLOR
+)
 target_sources(FixedPointRXILogging
     PRIVATE
         logging/log.c
@@ -12,9 +17,10 @@ target_sources(FixedPointRXILogging
         FILES
             logging/log.h
 )
+
 add_library(CoreFixedPointOps)
 target_link_libraries(CoreFixedPointOps
-    PRIVATE
+    PUBLIC
         FixedPointRXILogging
 )
 target_sources(CoreFixedPointOps
@@ -27,4 +33,14 @@ target_sources(CoreFixedPointOps
             src
         FILES
             src/core.h
+)
+
+add_executable(CoreShiftTest) # we will learn how to do real testing later
+target_sources(CoreShiftTest
+    PRIVATE
+        test/test_float_compare.c
+)
+target_link_libraries(CoreShiftTest
+    PRIVATE
+        CoreFixedPointOps
 )
