@@ -1,46 +1,10 @@
 cmake_minimum_required(VERSION 3.23)
-project(FixedPointMath)
-
-add_library(FixedPointRXILogging)
-message("Using colors in logging.")
-target_compile_definitions(FixedPointRXILogging
-    PUBLIC LOG_USE_COLOR
-)
-target_sources(FixedPointRXILogging
-    PRIVATE
-        logging/log.c
-    PUBLIC
-        FILE_SET loggingHeaders
-        TYPE HEADERS
-        BASE_DIRS
-            logging
-        FILES
-            logging/log.h
-)
-
-add_library(CoreFixedPointOps)
-target_link_libraries(CoreFixedPointOps
-    PUBLIC
-        FixedPointRXILogging
-)
-target_sources(CoreFixedPointOps
-    PRIVATE
-        src/core.c
-    PUBLIC
-        FILE_SET coreHeaders
-        TYPE HEADERS
-        BASE_DIRS
-            src
-        FILES
-            src/core.h
-)
-
-add_executable(CoreShiftTest) # we will learn how to do real testing later
-target_sources(CoreShiftTest
-    PRIVATE
-        test/test_float_compare.c
-)
-target_link_libraries(CoreShiftTest
-    PRIVATE
-        CoreFixedPointOps
-)
+project(FixedPointMath LANGUAGES C CXX)
+set(CMAKE_C_STANDARD 23)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+add_subdirectory(src)
+add_subdirectory(logging)
+add_subdirectory(test) # but we'll do real testing at some point
+add_subdirectory(tools/fp_pybind)
