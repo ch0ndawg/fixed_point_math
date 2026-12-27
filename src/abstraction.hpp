@@ -1,0 +1,24 @@
+extern "C" {
+    #include "core.h"
+    #include "log.h"
+}
+
+// basic templated static class.. header only
+// we will give more sophisticated stuff here later
+template<int frac_bits>
+class uint32_backed_fixed_point {
+    static constexpr int frac_bits_param = frac_bits;
+public:
+    uint32_t rep;
+    uint32_backed_fixed_point<frac_bits> operator+(uint32_backed_fixed_point<frac_bits> other) {
+        return { rep + other.rep };
+    }
+    uint32_backed_fixed_point<frac_bits> operator-(uint32_backed_fixed_point<frac_bits> other) {
+        return { rep - other.rep };
+    }
+    uint32_backed_fixed_point<frac_bits> operator*(uint32_backed_fixed_point<frac_bits> other) {
+        uint64_t ans_arr = mul_32_full(rep, other.rep);
+        shift_and_round_special_dtypes(&ans_arr, frac_bits);
+        return { doubleup_lo_small(ans_arr) };
+    }
+};
