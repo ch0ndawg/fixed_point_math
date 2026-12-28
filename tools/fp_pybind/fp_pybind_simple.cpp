@@ -4,10 +4,17 @@
 
 namespace py = pybind11;
 // yes, there will be a nicer way to do this, eventually.
+#define NEGOP(type) \
+    (type (type::*)() const) (&type::operator-)
+
+#define SUBOP_CPY(type) \
+    (type (type::*)(type) const) (&type::operator-)
+
 #define CREATE_UINT32_BACKED_FIXED_POINT(nbits) py::class_<uint32_backed_fixed_point<nbits>>(m, "CFixedPoint32_" #nbits) \
         .def(py::init<uint32_t>()) \
         .def("__add__", &uint32_backed_fixed_point<nbits>::operator+) \
-        .def("__sub__", &uint32_backed_fixed_point<nbits>::operator-) \
+        .def("__sub__", SUBOP_CPY(uint32_backed_fixed_point<nbits>)) \
+        .def("__neg__", NEGOP(uint32_backed_fixed_point<nbits>)) \
         .def("__mul__", &uint32_backed_fixed_point<nbits>::operator*) \
         .def("__float__", &uint32_backed_fixed_point<nbits>::to_double) \
         .def("from_float", &uint32_backed_fixed_point<nbits>::from_double) \

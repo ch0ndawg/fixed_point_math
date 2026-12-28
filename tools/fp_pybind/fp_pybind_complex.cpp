@@ -4,12 +4,25 @@
 #include "abstraction.hpp"
 
 namespace py = pybind11;
+
+#define NEGOP(type) \
+    (type (type::*)() const) (&type::operator-)
+
+#define SUBOP_CPY(type) \
+    (type (type::*)(type) const) (&type::operator-)
+
+#define SUBOP_CREF(type) \
+    (type (type::*)(const type &) const) (&type::operator-)
+
+
 // yes, there will be a nicer way to do this, eventually.
 #define CREATE_UINT32_BACKED_FIXED_POINT(nbits) py::class_<uint32_backed_fixed_point<nbits>>(m, "CFixedPoint32_" #nbits) \
         .def(py::init<uint32_t>()) \
         .def("__add__", &uint32_backed_fixed_point<nbits>::operator+) \
-        .def("__sub__", &uint32_backed_fixed_point<nbits>::operator-) \
+        .def("__sub__", SUBOP_CPY(uint32_backed_fixed_point<nbits>)) \
+        .def("__neg__", NEGOP(uint32_backed_fixed_point<nbits>)) \
         .def("__mul__", &uint32_backed_fixed_point<nbits>::operator*) \
+        .def("fma", &uint32_backed_fixed_point<nbits>::fma) \
         .def("__float__", &uint32_backed_fixed_point<nbits>::to_double) \
         .def("from_float", &uint32_backed_fixed_point<nbits>::from_double) \
         .def("__repr__", [](const uint32_backed_fixed_point<nbits>& self) { \
@@ -19,8 +32,10 @@ namespace py = pybind11;
 #define CREATE_UINT32_BACKED_COMPLEX_FIXED_POINT(nbits) py::class_<uint32_backed_complex_fixed_point<nbits>>(m, "CComplexFixedPoint32_" #nbits) \
         .def(py::init<const uint32_backed_fixed_point<nbits>&, const uint32_backed_fixed_point<nbits>&>()) \
         .def("__add__", &uint32_backed_complex_fixed_point<nbits>::operator+) \
-        .def("__sub__", &uint32_backed_complex_fixed_point<nbits>::operator-) \
+        .def("__sub__", SUBOP_CREF(uint32_backed_complex_fixed_point<nbits>)) \
+        .def("__neg__", NEGOP(uint32_backed_complex_fixed_point<nbits>)) \
         .def("__mul__", &uint32_backed_complex_fixed_point<nbits>::operator*) \
+        .def("fma", &uint32_backed_complex_fixed_point<nbits>::fma) \
         .def("mag2", [](const uint32_backed_complex_fixed_point<nbits> &self) \
             { return self.real * self.real + self.imag * self.imag; }) \
         .def("__complex__", &uint32_backed_complex_fixed_point<nbits>::to_complex) \
