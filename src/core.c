@@ -47,7 +47,8 @@ small_uint shift_and_round_special_dtypes(prod_double_up_small *ans_arr, int fra
 #ifndef ARITH_RIGHT_SHIFT
     prod_double_up_small neg_check_mask = (prod_double_up_small)(-(*ans_arr >> (BIT_SIZEOF(prod_double_up_small) - 1)));
 #endif
-    bool needs_rounding = (*ans_arr & (1U << (frac_bits - 1)) /*digit after last is 1*/);
+    const uint32_t rounding_half_way = 1U << (frac_bits - 1);
+    uint32_t rounding = *ans_arr & ((1U << frac_bits) - 1); /* bits to be lopped off */
     log_trace("ans lo: %X\n", doubleup_lo_small(*ans_arr));
     log_trace("ans hi: %X\n", doubleup_hi_small(*ans_arr));
     log_trace("ans hi >> %u: %X\n", BIT_SIZEOF(small_uint) - 1, doubleup_hi_small(*ans_arr) >> BIT_SIZEOF(small_uint) - 1);
@@ -58,7 +59,7 @@ small_uint shift_and_round_special_dtypes(prod_double_up_small *ans_arr, int fra
 #ifndef ARITH_RIGHT_SHIFT
     *ans_arr |= neg_check_mask << BIT_SIZEOF(prod_double_up_small) - frac_bits;
 #endif
-    *ans_arr += (*ans_arr & needs_rounding); /*round_away_from_zero*/
+    *ans_arr += (rounding + (*ans_arr & 1) > rounding_half_way); /*round_away_from_zero*/
     return doubleup_hi_small(*ans_arr);
 }
 

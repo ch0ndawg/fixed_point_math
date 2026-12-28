@@ -34,7 +34,7 @@ int main(int argc, char** argv)
     float *big_float_array_result;
     double *big_doub_array_result_comparison;
 
-    log_set_level(LOG_INFO);
+    log_set_level(LOG_TRACE);
     srand(time(NULL));
     ALLOC_AND_CHECK(big_randint_array, uint32_t, NUM_TESTS);
     ALLOC_AND_CHECK(big_randint_array_2, uint32_t, NUM_TESTS);
