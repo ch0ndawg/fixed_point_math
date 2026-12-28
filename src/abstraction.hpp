@@ -74,9 +74,7 @@ private:
         uint64_t ans_arr_2 = mul_32_full(y.rep, z.rep);
         sign_adjust_mul_special_dtypes(&ans_arr, rep, x.rep);
         sign_adjust_mul_special_dtypes(&ans_arr_2, y.rep, z.rep);
-        ans_arr += ans_arr_2;
-        shift_and_round_special_dtypes(&ans_arr, frac_bits);
-        return { doubleup_lo_small(ans_arr) };
+        return ans_arr + ans_arr_2;
     }
 
 };
