@@ -68,6 +68,8 @@ The result of all of this is there is a several-fold speedup, literally thousand
 ## References
 Doerfler, Ronald W. _Dead Reckoning: Calculating Without Instruments_ Gulf Publishing Company, 1993.
 
+Jones, Jesse. _Fractals for the Macintosh_. Waite Group Press, 1993.
+
 Kandorot, Edward and Sanders, Jason. _CUDA By Example_ (Chapter 4). Addison-Wesley, 2010.
 
 Knuth, Donald E. _The Art of Computer Programming: Volume 2, Seminumerical Algorithms_, Section 4.1. 3rd Edition. Addison-Wesley, 1999.
