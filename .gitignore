@@ -2,6 +2,8 @@
 CMakeFiles/
 build/
 build-release/
+build-signed/
+build-signed-release/
 CMakeCache.txt
 Makefile
 cmake_install.cmake
