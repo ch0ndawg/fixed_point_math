@@ -39,7 +39,8 @@ small_uint shift_and_round_generic(ProductDoubleUp *ans, int frac_bits)
     log_trace("neg check mask: %08X\n", neg_check_mask);
     int integer_bits = BIT_SIZEOF(small_uint) - frac_bits;
 
-    bool needs_rounding = (bool)(ans_lo & (1 << (frac_bits - 1)));
+    const small_uint rounding_half_way = 1U << (frac_bits - 1);
+    small_uint rounding = ans_lo & ((1U << frac_bits) - 1); /* bits to be lopped off */
     ans_lo >>= frac_bits;
 
     small_uint low_frac_bit_mask = MAX_REP_SMALL >> integer_bits;
@@ -47,8 +48,7 @@ small_uint shift_and_round_generic(ProductDoubleUp *ans, int frac_bits)
     ans_lo |= upper_bits_shifted_out << integer_bits;
     small_uint upper_remaining_bits = ans_hi >> frac_bits;
     upper_remaining_bits |= neg_check_mask << integer_bits;
-    ans_lo |= upper_bits_shifted_out << integer_bits;
-    ans->lo = ans_lo + (needs_rounding & ans_lo); // round to even
+    ans->lo = (rounding + ans_lo + (ans_lo & 1) > rounding_half_way); // round to even
     upper_remaining_bits += check_overflow_small(ans->lo, ans_lo, 1);
     return upper_remaining_bits;
 }
