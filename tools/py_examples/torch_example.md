@@ -14,6 +14,9 @@ plt.imshow(np_image)
 Image.fromarray(np_image).save("my_fractal.png")
 ```
 
+For a classic personal favorite, Rollo Silver's Jewel Box (be aware it takes at least 4 minutes to generate, and it's shaped to be the full background of this Mac's Retina display), modify the example to take in `im_height=3456` and `im_width=2234`.
+![Rollo Silver's Jewel Box](./silvers-jewel-box.png)
+
 ## 32-Bit Implementation Notes
 To do the 32-bit version, we built a simple layer on top of `torch.int32` tensors, representing our fixed point numbers as 32-bit integers (i.e. without the binary point). The heart of the fixed-point computation is extremely simple: addition, subtraction, and negation are trivial and basically the same as how it happens on integers. To multiply two such tensors, this is where being fixed point means something different than being an integer. We promote the whole arrays to `torch.int64`, multiply those to form a double-sized product, and then apply bit shifting, to shift out the extra bits of precision that are always generated in multiplication operations. Finally, we round the result based on the remaining fractional bits, breaking a tie by "rounding to even", i.e., rounding in the direction that makes our least significant bit `0`. Finally, we return the lower half of the result (the upper half, if not all 0's or not all 1's, can be interpreted as an overflow flag). Complex is implemented on top of the real tensors by simply having two real and imaginary fixed point tensors, and defining multiplication like complex multiplication usually is done. There are concepts like fused multiply-adds, etc. that aren't included here (but were explored in some of the C and C++ code in other parts of this project).
 
@@ -59,7 +62,12 @@ So so far: we have the upper part of the product (containing upper half of `mid`
 
 Now we apply shifting--this is where we _must_ interpret lower bits as being unsigned--and rounding (the rounding calculation will never overflow because we require at least one integer bit in this datatype). Hopefully, this shifts the upper half completely out. If not, that's an overflow.... except.... one final carry. The lower half of the big double product is "unsigned" according to this representation. But the face that we must present to PyTorch is signed, so _if_ that product is in the upper half of the unsigned range, we carry 1 to the left once more to now justify reinterpreting it as "signed". If upper is all 1's (negative to begin with), then the carry turns it into all 0's. But if the upper is all 0's to begin with, the carry will leave a single 1 in the upper. And that's an overflow.
 
+## Results, and Can We Do Better?
+The result of all of this is there is a several-fold speedup, literally thousands of times faster than a rudimentary CPU-only Python implementation, and roughly 27 times faster than what was done, optimized in the C library. We have some other timing experiments and discussions about what tradeoffs (fused-multiply add, vectorization, being able to return early when iterations end, etc.) which will be more well-organized here. But in the meantime, we ask, as Tim Roughgarden always does, "Can we do better"? The answer is, most certainly, _yes_. A modest modification of a Julia fractal example in _CUDA By Example_, run on a very OLD Mac with NVIDIA compute 3.0, beats the pants off of this. (4 minutes for the desktop example, down to about 1 second). And integrating this in would be a great project of its own.
+
 ## References
 Doerfler, Ronald W. _Dead Reckoning: Calculating Without Instruments_ Gulf Publishing Company, 1993.
 
-Knuth, Donald E. _The Art of Computer Programming: Volume 1, Fundamental Algorithms_. 3rd Edition. Addison-Wesley, 1999.
+Kandorot, Edward and Sanders, Jason. _CUDA By Example_ (Chapter 4). Addison-Wesley, 2010.
+
+Knuth, Donald E. _The Art of Computer Programming: Volume 2, Seminumerical Algorithms_, Section 4.1. 3rd Edition. Addison-Wesley, 1999.
