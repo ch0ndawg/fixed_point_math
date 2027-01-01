@@ -438,7 +438,7 @@ def run_example(device="cpu"):
         jbh_o,
         jbh_s,
         frac_bits=58,
-        device="mps",
+        device=device,
         DType=TorchComplexFixedPtTensor64,
     )
     sample_palette_path = os.path.join(__file__, "manddef.map")
