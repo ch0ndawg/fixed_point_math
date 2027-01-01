@@ -7,9 +7,20 @@ uint64_t mul_32_full(uint32_t x, uint32_t y)
     return (uint64_t)x * y;
 }
 
+int64_t mul_32_full_signed(int32_t x, int32_t y)
+{
+     // a 1 liner. Hopefully compiles to mul and mulh (actually maybe that's only needed)
+    return (int64_t)x * y;
+}
+
 __uint128_t mul_64_full(uint64_t x, uint64_t y)
 {
     return (__uint128_t)x * y;
+}
+
+__int128_t mul_64_full_signed(int64_t x, int64_t y)
+{
+    return (__int128_t)x * y;
 }
 
 const small_uint MAX_REP_SMALL = 0xFFFFFFFF;
@@ -44,7 +55,7 @@ small_uint shift_and_round_generic(ProductDoubleUp *ans, int frac_bits)
 
 small_uint shift_and_round_special_dtypes(prod_double_up_small *ans_arr, int frac_bits)
 {
-#ifndef ARITH_RIGHT_SHIFT
+#ifndef ALLOW_SIGNED_OVERFLOW
     prod_double_up_small neg_check_mask = (prod_double_up_small)(-(*ans_arr >> (BIT_SIZEOF(prod_double_up_small) - 1)));
 #endif
     const uint32_t rounding_half_way = 1U << (frac_bits - 1);
@@ -52,11 +63,9 @@ small_uint shift_and_round_special_dtypes(prod_double_up_small *ans_arr, int fra
     log_trace("ans lo: %X\n", doubleup_lo_small(*ans_arr));
     log_trace("ans hi: %X\n", doubleup_hi_small(*ans_arr));
     log_trace("ans hi >> %u: %X\n", BIT_SIZEOF(small_uint) - 1, doubleup_hi_small(*ans_arr) >> BIT_SIZEOF(small_uint) - 1);
-#ifndef ARITH_RIGHT_SHIFT
-    log_trace("neg check mask: %08X\n", neg_check_mask);
-#endif
     *ans_arr >>= frac_bits;
-#ifndef ARITH_RIGHT_SHIFT
+#ifndef ALLOW_SIGNED_OVERFLOW
+    log_trace("neg check mask: %08X\n", neg_check_mask);
     *ans_arr |= neg_check_mask << BIT_SIZEOF(prod_double_up_small) - frac_bits;
 #endif
     *ans_arr += (rounding + (*ans_arr & 1) > rounding_half_way); /*round_away_from_zero*/

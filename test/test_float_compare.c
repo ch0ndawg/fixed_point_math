@@ -21,11 +21,11 @@
 #define NUM_TESTS 10000
 int main(int argc, char** argv)
 {
-    uint32_t *big_randint_array; 
-    uint32_t *big_randint_array_2; 
-    uint32_t *big_fixpt_array;
-    uint32_t *big_fixpt_array_2;
-    uint32_t *big_fixpt_array_result;
+    small_uint *big_randint_array; 
+    small_uint *big_randint_array_2; 
+    small_uint *big_fixpt_array;
+    small_uint *big_fixpt_array_2;
+    small_uint *big_fixpt_array_result;
     double *big_doub_array;
     double *big_doub_array_2;
     double *big_doub_array_result;
@@ -36,11 +36,11 @@ int main(int argc, char** argv)
 
     log_set_level(LOG_TRACE);
     srand(time(NULL));
-    ALLOC_AND_CHECK(big_randint_array, uint32_t, NUM_TESTS);
-    ALLOC_AND_CHECK(big_randint_array_2, uint32_t, NUM_TESTS);
-    ALLOC_AND_CHECK(big_fixpt_array, uint32_t, NUM_TESTS);
-    ALLOC_AND_CHECK(big_fixpt_array_2, uint32_t, NUM_TESTS);
-    ALLOC_AND_CHECK(big_fixpt_array_result, uint32_t, NUM_TESTS);
+    ALLOC_AND_CHECK(big_randint_array, small_uint, NUM_TESTS);
+    ALLOC_AND_CHECK(big_randint_array_2, small_uint, NUM_TESTS);
+    ALLOC_AND_CHECK(big_fixpt_array, small_uint, NUM_TESTS);
+    ALLOC_AND_CHECK(big_fixpt_array_2, small_uint, NUM_TESTS);
+    ALLOC_AND_CHECK(big_fixpt_array_result, small_uint, NUM_TESTS);
     ALLOC_AND_CHECK(big_doub_array, double, NUM_TESTS);
     ALLOC_AND_CHECK(big_doub_array_2, double, NUM_TESTS);
     ALLOC_AND_CHECK(big_doub_array_result, double, NUM_TESTS);
@@ -55,20 +55,20 @@ int main(int argc, char** argv)
     }
     for (int i = 0; i < NUM_TESTS; i++) {
         // the reason for this is that to test multiplication, we want to ensure
-        big_doub_array[i] = 0.5 - (double)big_randint_array[i]/(1 << BIT_SIZEOF(uint32_t) - 1);
-        big_doub_array_2[i] = 0.5 - (double)big_randint_array_2[i]/(1 << BIT_SIZEOF(uint32_t) - 1);
+        big_doub_array[i] = 0.5 - (double)big_randint_array[i]/(1 << BIT_SIZEOF(small_uint) - 1);
+        big_doub_array_2[i] = 0.5 - (double)big_randint_array_2[i]/(1 << BIT_SIZEOF(small_uint) - 1);
         big_float_array[i] = (float)big_doub_array[i]; // always rounds
         big_float_array_2[i] = (float)big_doub_array_2[i]; // always rounds
         big_doub_array[i]= big_float_array[i]; // use the "float" as the definitive; their product as a double will be the reference
         big_doub_array_2[i]= big_float_array_2[i];
-        big_fixpt_array[i] = (uint32_t)(big_float_array[i] * (1 << FLOAT_MANT_BITS));
-        big_fixpt_array_2[i] = (uint32_t)(big_float_array_2[i] * (1 << FLOAT_MANT_BITS));
+        big_fixpt_array[i] = (small_uint)(big_float_array[i] * (1 << FLOAT_MANT_BITS));
+        big_fixpt_array_2[i] = (small_uint)(big_float_array_2[i] * (1 << FLOAT_MANT_BITS));
     }
     for (int i = 0; i < NUM_TESTS; i++) {
         big_doub_array_result[i] = big_doub_array[i] * big_doub_array_2[i];
         big_float_array_result[i] = big_float_array[i] * big_float_array_2[i];
-        uint64_t prod = mul_64_full(big_fixpt_array[i], big_fixpt_array_2[i]);
-        uint32_t overflow = shift_and_round_special_dtypes(&prod, FLOAT_MANT_BITS);
+        prod_double_up_small prod = mul_64_full(big_fixpt_array[i], big_fixpt_array_2[i]);
+        small_uint overflow = shift_and_round_special_dtypes(&prod, FLOAT_MANT_BITS);
         if (!overflow) {
             big_fixpt_array_result[i] = doubleup_lo_small(prod);
             big_doub_array_result_comparison[i] = (double)big_fixpt_array_result[i]/(1 << FLOAT_MANT_BITS);

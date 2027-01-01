@@ -5,13 +5,29 @@
 uint64_t mul_32_full(uint32_t x, uint32_t y);
 __uint128_t mul_64_full(uint64_t x, uint64_t y);
 
+int64_t mul_32_full_signed(int32_t x, int32_t y);
+__int128_t mul_64_full_signed(int64_t x, int64_t y);
+
+#ifdef ALLOW_SIGNED_OVERFLOW
+    #define MUL_32_FULL mul_32_full_signed
+    #define MUL_64_FULL mul_64_full_signed
+#else
+    #define MUL_32_FULL mul_32_full
+    #define MUL_64_FULL mul_64_full
+#endif
+
 typedef struct {
     uint64_t lo;
     uint64_t hi;
 } ProductDoubleUp;
 
-typedef uint32_t small_uint;
-typedef uint64_t prod_double_up_small;
+#ifdef ALLOW_SIGNED_OVERFLOW
+    typedef int32_t small_uint;
+    typedef int64_t prod_double_up_small;
+#else
+    typedef uint32_t small_uint;
+    typedef uint64_t prod_double_up_small;
+#endif
 
 typedef struct { // raw with intrusive frac_bits. This type is inefficient if arrayed; use special array types.
     uint32_t bit_patt;
@@ -30,7 +46,11 @@ extern const prod_double_up_small HI_SMALL_MASK;
  
 static inline small_uint doubleup_lo_small(prod_double_up_small x)
 {
+#ifdef ALLOW_SIGNED_OVERFLOW
+    return (small_uint)x;
+#else
     return (small_uint)(x & LO_SMALL_MASK);
+#endif
 }
 static inline small_uint doubleup_hi_small(prod_double_up_small x)
 {
